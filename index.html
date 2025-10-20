@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Konseling Siswa (Offline)</title>
+    <!-- Menggunakan Tailwind CSS untuk styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Menggunakan Font Awesome untuk ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Custom scrollbar untuk chat box */
+        .chat-box::-webkit-scrollbar { width: 8px; }
+        .chat-box::-webkit-scrollbar-track { background: #f1f1f1; }
+        .chat-box::-webkit-scrollbar-thumb { background: #888; border-radius: 10px; }
+        .chat-box::-webkit-scrollbar-thumb:hover { background: #555; }
+        /* Animasi sederhana */
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans flex items-center justify-center min-h-screen p-4">
+
+    <div id="app-container" class="w-full max-w-4xl mx-auto bg-white rounded-lg shadow-2xl overflow-hidden transition-all duration-500">
+
+        <!-- Tampilan Login -->
+        <div id="login-view" class="p-8 fade-in">
+            <div class="text-center mb-8">
+                <i class="fas fa-school text-4xl text-blue-500"></i>
+                <h1 class="text-3xl font-bold text-gray-800 mt-2">Aplikasi Konseling Sekolah (Offline)</h1>
+                <p class="text-gray-500">Silakan masuk sesuai peran Anda.</p>
+                 <p class="text-sm text-red-500 mt-2 font-semibold">Aplikasi ini berjalan secara lokal. Data tidak dibagikan secara online.</p>
+                <p class="text-gray-600 mt-4 max-w-xl mx-auto">
+                    Selamat datang! Aplikasi ini dirancang untuk memberikan ruang aman bagi siswa untuk berkomunikasi dengan konselor sekolah, menjadwalkan sesi, dan mendapatkan dukungan.
+                </p>
+            </div>
+            <div class="space-y-4">
+                <input type="text" id="nama-pengguna" placeholder="Masukkan Nama Lengkap Anda" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <select id="peran-pengguna" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="user">Saya adalah Siswa</option>
+                    <option value="guru-bk">Saya adalah Guru BK (Konselor)</option>
+                    <option value="admin">Saya adalah Admin Utama</option>
+                </select>
+                <div id="user-details" class="space-y-4">
+                    <input type="text" id="asal-sekolah" placeholder="Asal Sekolah" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <input type="text" id="kelas" placeholder="Kelas (contoh: 10A)" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <button id="login-button" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-4 rounded-lg transition duration-300">
+                    Masuk
+                </button>
+            </div>
+            <p id="login-error" class="text-red-500 text-sm mt-4 text-center"></p>
+            <div class="mt-8 text-center text-xs text-gray-400">
+                <p class="font-semibold text-gray-500">Tentang Aplikasi Ini</p>
+                <p>Aplikasi ini adalah jembatan digital antara siswa dan konselor. Kami percaya setiap siswa berhak mendapatkan dukungan untuk kesehatan mental dan perkembangan diri. Jangan ragu untuk menjangkau!</p>
+            </div>
+        </div>
+
+        <!-- Tampilan-tampilan lainnya (User, Guru, Admin) akan sama seperti sebelumnya -->
+        <!-- Tampilan User (Siswa) -->
+        <div id="user-view" class="hidden fade-in">
+            <header class="bg-blue-500 p-4 flex justify-between items-center text-white">
+                <div>
+                    <h2 class="text-xl font-bold">Halo, <span id="display-nama-user"></span>!</h2>
+                    <p class="text-sm">Selamat datang di layanan konseling.</p>
+                </div>
+                <button id="logout-button-user" class="bg-red-500 hover:bg-red-600 px-3 py-2 rounded-lg text-sm">Keluar</button>
+            </header>
+            <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Kolom Jadwal Konsul & Riwayat -->
+                <div class="bg-gray-50 p-6 rounded-lg shadow-inner">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4 border-b pb-2"><i class="fas fa-calendar-alt mr-2"></i>Buat Jadwal Konseling</h3>
+                    <div class="space-y-4">
+                        <p class="text-sm text-gray-600">Pilih tanggal dan jam yang tersedia untuk menjadwalkan sesi konseling.</p>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="date" id="tanggal-konsul" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <input type="time" id="waktu-konsul" class="w-full sm:w-auto px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <button id="buat-jadwal-button" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-lg transition">
+                            Ajukan Jadwal
+                        </button>
+                        <p id="jadwal-info" class="text-center text-green-600 font-medium text-sm mt-2"></p>
+                    </div>
+                     <hr class="my-6">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4 border-b pb-2"><i class="fas fa-history mr-2"></i>Riwayat Jadwal Saya</h3>
+                     <div id="user-appointments-history" class="space-y-3 max-h-48 overflow-y-auto">
+                        <p class="text-sm text-gray-500 text-center py-4">Belum ada riwayat jadwal.</p>
+                    </div>
+                </div>
+                <!-- Kolom Chat dengan Konselor -->
+                <div class="bg-gray-50 p-6 rounded-lg shadow-inner flex flex-col">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4 border-b pb-2"><i class="fas fa-comments mr-2"></i>Chat dengan Konselor</h3>
+                    <div id="user-chat-box" class="chat-box flex-grow h-64 overflow-y-auto bg-white border rounded-lg p-4 mb-4 space-y-4">
+                        <!-- Pesan akan muncul di sini -->
+                    </div>
+                    <div class="flex">
+                        <input type="text" id="user-chat-input" placeholder="Ketik pesan Anda..." class="flex-grow px-4 py-2 border rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <button id="user-send-button" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-r-lg">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+             <!-- Kolom Komentar Aplikasi -->
+            <div class="px-6">
+                <div class="bg-gray-50 p-6 rounded-lg shadow-inner">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4 border-b pb-2"><i class="fas fa-star mr-2"></i>Beri Komentar Tentang Aplikasi</h3>
+                    <div class="space-y-4">
+                        <textarea id="komentar-input" placeholder="Tulis masukan atau komentar Anda di sini..." class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" rows="3"></textarea>
+                        <button id="kirim-komentar-button" class="w-full bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg transition">
+                            Kirim Komentar
+                        </button>
+                        <p id="komentar-info" class="text-center text-green-600 font-medium text-sm mt-2"></p>
+                    </div>
+                </div>
+            </div>
+            <!-- Bagian Motivasi -->
+            <div class="p-6">
+                <div class="bg-gradient-to-r from-blue-500 to-indigo-600 text-white p-4 rounded-lg shadow-lg text-center">
+                    <h4 class="font-bold text-lg">Kutipan Motivasi Hari Ini</h4>
+                    <p id="kata-motivasi" class="mt-2 italic">"Percayalah pada dirimu sendiri. Kamu lebih berani dari yang kamu duga, lebih berbakat dari yang kamu tahu, dan mampu melakukan lebih dari yang kamu bayangkan."</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Tampilan Guru BK (Konselor) -->
+        <div id="guru-bk-view" class="hidden fade-in">
+            <header class="bg-teal-600 p-4 flex justify-between items-center text-white">
+                <div>
+                    <h2 class="text-xl font-bold">Dasbor Guru BK</h2>
+                    <p class="text-sm">Anda masuk sebagai <span id="display-nama-guru-bk" class="font-semibold"></span>.</p>
+                </div>
+                <button id="logout-button-guru-bk" class="bg-red-500 hover:bg-red-600 px-3 py-2 rounded-lg text-sm">Keluar</button>
+            </header>
+            <div class="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Kolom Jadwal & Komentar -->
+                <div class="md:col-span-1 bg-gray-50 p-4 rounded-lg shadow-inner">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4 border-b pb-2"><i class="fas fa-calendar-check mr-2"></i>Jadwal Konsultasi Masuk</h3>
+                    <div id="jadwal-konsul-list-guru" class="space-y-3 max-h-80 overflow-y-auto">
+                         <p class="text-sm text-gray-500 text-center py-4">Belum ada jadwal konsultasi.</p>
+                    </div>
+                    
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4 border-b pb-2 mt-6"><i class="fas fa-comments-dollar mr-2"></i>Komentar & Masukan</h3>
+                    <div id="feedback-list-guru" class="space-y-3 max-h-80 overflow-y-auto">
+                         <p class="text-sm text-gray-500 text-center py-4">Belum ada komentar.</p>
+                    </div>
+                </div>
+                <!-- Kolom Daftar Chat & Chatbox -->
+                <div class="md:col-span-2 bg-gray-50 p-4 rounded-lg shadow-inner flex flex-col">
+                    <div class="flex flex-col space-y-4">
+                         <div>
+                            <h3 class="text-lg font-semibold text-gray-700"><i class="fas fa-users mr-2"></i>Pesan Siswa</h3>
+                            <div id="user-chat-list" class="mt-2 space-y-2 max-h-40 overflow-y-auto border rounded-lg p-2">
+                                <p class="text-sm text-gray-500 text-center py-4">Belum ada pesan masuk.</p>
+                            </div>
+                         </div>
+                         <div class="flex flex-col">
+                            <h3 class="text-lg font-semibold text-gray-700">Percakapan dengan: <span id="admin-chat-header" class="text-teal-600">...</span></h3>
+                             <div id="admin-chat-box" class="chat-box flex-grow h-64 overflow-y-auto bg-white border rounded-lg p-4 my-2 space-y-4">
+                                <p class="text-sm text-gray-500 text-center self-center h-full flex items-center justify-center">Pilih siswa untuk melihat percakapan.</p>
+                            </div>
+                            <div class="flex">
+                                <input type="text" id="admin-chat-input" placeholder="Balas pesan..." class="flex-grow px-4 py-2 border rounded-l-lg focus:outline-none focus:ring-2 focus:ring-teal-500" disabled>
+                                <button id="admin-send-button" class="bg-teal-600 hover:bg-teal-700 text-white font-bold py-2 px-4 rounded-r-lg" disabled>
+                                    <i class="fas fa-paper-plane"></i>
+                                </button>
+                            </div>
+                         </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tampilan Admin Utama (Keihsa) -->
+        <div id="admin-view" class="hidden fade-in">
+             <header class="bg-gray-800 p-4 flex justify-between items-center text-white">
+                <div>
+                    <h2 class="text-xl font-bold">Dasbor Admin Utama</h2>
+                    <p class="text-sm">Rekapitulasi dan Persetujuan Jadwal.</p>
+                </div>
+                <button id="logout-button-admin" class="bg-red-500 hover:bg-red-600 px-3 py-2 rounded-lg text-sm">Keluar</button>
+            </header>
+            <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Kolom Jadwal -->
+                <div class="bg-gray-50 p-4 rounded-lg shadow-inner">
+                     <h3 class="text-lg font-semibold text-gray-700 mb-4 border-b pb-2"><i class="fas fa-calendar-check mr-2"></i>Semua Jadwal Konsultasi</h3>
+                    <div id="jadwal-konsul-list-admin" class="space-y-3 max-h-96 overflow-y-auto">
+                         <p class="text-sm text-gray-500 text-center py-4">Belum ada jadwal konsultasi.</p>
+                    </div>
+                </div>
+                 <!-- Kolom Komentar -->
+                <div class="bg-gray-50 p-4 rounded-lg shadow-inner">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4 border-b pb-2"><i class="fas fa-comments-dollar mr-2"></i>Semua Komentar & Masukan</h3>
+                    <div id="feedback-list-admin" class="space-y-3 max-h-96 overflow-y-auto">
+                         <p class="text-sm text-gray-500 text-center py-4">Belum ada komentar.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Script Aplikasi dengan Local Storage -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- Helper Functions untuk Local Storage ---
+            const getFromStorage = (key) => {
+                const data = localStorage.getItem(key);
+                return data ? JSON.parse(data) : [];
+            };
+
+            const saveToStorage = (key, data) => {
+                localStorage.setItem(key, JSON.stringify(data));
+            };
+
+            // Variabel Global
+            let currentUser = null;
+            let selectedChatUserId = null; 
+
+            const motivationalQuotes = [
+                "Percayalah pada dirimu sendiri. Kamu lebih berani dari yang kamu duga, lebih berbakat dari yang kamu tahu, dan mampu melakukan lebih dari yang kamu bayangkan.",
+                "Jangan takut gagal. Kegagalan bukanlah akhir, melainkan kesempatan untuk belajar dan tumbuh lebih kuat.",
+                "Setiap langkah kecil menuju tujuanmu adalah sebuah kemajuan besar. Teruslah bergerak maju!",
+                "Pendidikan adalah senjata paling ampuh yang bisa kamu gunakan untuk mengubah dunia. - Nelson Mandela",
+                "Satu-satunya cara untuk melakukan pekerjaan hebat adalah dengan mencintai apa yang kamu lakukan. - Steve Jobs",
+                "Masa depan adalah milik mereka yang percaya pada keindahan impian mereka. - Eleanor Roosevelt"
+            ];
+
+            // Elemen DOM
+            const loginView = document.getElementById('login-view');
+            const userView = document.getElementById('user-view');
+            const guruBkView = document.getElementById('guru-bk-view');
+            const adminView = document.getElementById('admin-view');
+            const peranPenggunaSelect = document.getElementById('peran-pengguna');
+            const userDetailsDiv = document.getElementById('user-details');
+            
+            // Fungsi untuk menampilkan view tertentu
+            const showView = (viewId) => {
+                loginView.classList.add('hidden');
+                userView.classList.add('hidden');
+                guruBkView.classList.add('hidden');
+                adminView.classList.add('hidden');
+                document.getElementById(viewId).classList.remove('hidden');
+            };
+
+            // --- Logika Login ---
+            // Cek apakah ada sesi yang tersimpan
+            const checkSession = () => {
+                const userData = JSON.parse(sessionStorage.getItem('userData'));
+                if (userData) {
+                    currentUser = userData;
+                    if (currentUser.role === 'admin') {
+                        initAdminView();
+                    } else if (currentUser.role === 'guru-bk') {
+                        initGuruBkView();
+                    } else {
+                        initUserView();
+                    }
+                }
+            };
+            checkSession();
+
+            peranPenggunaSelect.addEventListener('change', () => {
+                userDetailsDiv.classList.toggle('hidden', peranPenggunaSelect.value !== 'user');
+            });
+
+            document.getElementById('login-button').addEventListener('click', () => {
+                const nama = document.getElementById('nama-pengguna').value.trim();
+                const peran = peranPenggunaSelect.value;
+                const loginError = document.getElementById('login-error');
+
+                if (!nama) {
+                    loginError.textContent = "Nama tidak boleh kosong.";
+                    return;
+                }
+                loginError.textContent = "";
+
+                if (peran === 'admin' && nama.toLowerCase() !== 'keihsa anindya danastri') {
+                    loginError.textContent = "Anda tidak memiliki akses sebagai Admin Utama.";
+                    return;
+                }
+                if (peran === 'guru-bk' && nama.toLowerCase() === 'keihsa anindya danastri') {
+                    loginError.textContent = "Nama ini hanya untuk Admin Utama.";
+                    return;
+                }
+
+                let userData = { name: nama, role: peran };
+
+                if (peran === 'user') {
+                    const sekolah = document.getElementById('asal-sekolah').value.trim();
+                    const kelas = document.getElementById('kelas').value.trim();
+                    if (!sekolah || !kelas) {
+                        loginError.textContent = "Asal sekolah dan kelas tidak boleh kosong.";
+                        return;
+                    }
+                    userData.sekolah = sekolah;
+                    userData.kelas = kelas;
+                    userData.sessionUid = `user_${Date.now()}_${Math.random()}`; // ID unik untuk sesi lokal
+                }
+
+                sessionStorage.setItem('userData', JSON.stringify(userData));
+                currentUser = userData;
+
+                if (peran === 'user') {
+                    initUserView();
+                } else if (peran === 'guru-bk'){
+                    initGuruBkView();
+                } else {
+                    initAdminView();
+                }
+            });
+            
+            // --- Logika Logout ---
+            const logout = () => {
+                sessionStorage.removeItem('userData');
+                currentUser = null;
+                selectedChatUserId = null;
+                document.getElementById('nama-pengguna').value = '';
+                document.getElementById('asal-sekolah').value = '';
+                document.getElementById('kelas').value = '';
+                showView('login-view');
+            };
+
+            document.getElementById('logout-button-user').addEventListener('click', logout);
+            document.getElementById('logout-button-guru-bk').addEventListener('click', logout);
+            document.getElementById('logout-button-admin').addEventListener('click', logout);
+
+            // --- Logika Tampilan User (Siswa) ---
+            const initUserView = () => {
+                showView('user-view');
+                document.getElementById('display-nama-user').textContent = currentUser.name;
+                const quoteEl = document.getElementById('kata-motivasi');
+                const randomIndex = Math.floor(Math.random() * motivationalQuotes.length);
+                quoteEl.textContent = `"${motivationalQuotes[randomIndex]}"`;
+                loadUserChat();
+                loadUserAppointments();
+            };
+
+            document.getElementById('buat-jadwal-button').addEventListener('click', () => {
+                const tanggal = document.getElementById('tanggal-konsul').value;
+                const waktu = document.getElementById('waktu-konsul').value;
+                const infoEl = document.getElementById('jadwal-info');
+                if (!tanggal || !waktu) {
+                    infoEl.textContent = "Silakan pilih tanggal dan jam terlebih dahulu.";
+                    infoEl.className = "text-center text-red-600 font-medium text-sm mt-2";
+                    return;
+                }
+                
+                const appointments = getFromStorage('appointments');
+                const newAppointment = {
+                    id: `apt_${Date.now()}`,
+                    userId: currentUser.sessionUid,
+                    userName: currentUser.name,
+                    sekolah: currentUser.sekolah,
+                    kelas: currentUser.kelas,
+                    date: tanggal,
+                    time: waktu,
+                    status: 'pending',
+                    createdAt: new Date().toISOString()
+                };
+                appointments.push(newAppointment);
+                saveToStorage('appointments', appointments);
+
+                infoEl.textContent = "Jadwal berhasil diajukan!";
+                infoEl.className = "text-center text-green-600 font-medium text-sm mt-2";
+                document.getElementById('tanggal-konsul').value = '';
+                document.getElementById('waktu-konsul').value = '';
+                loadUserAppointments(); // Refresh riwayat
+            });
+
+            const loadUserAppointments = () => {
+                const historyEl = document.getElementById('user-appointments-history');
+                const allAppointments = getFromStorage('appointments');
+                const userAppointments = allAppointments.filter(apt => apt.userId === currentUser.sessionUid);
+
+                if (userAppointments.length === 0) {
+                    historyEl.innerHTML = `<p class="text-sm text-gray-500 text-center py-4">Belum ada riwayat jadwal.</p>`;
+                    return;
+                }
+                historyEl.innerHTML = '';
+                userAppointments.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                userAppointments.forEach(data => {
+                    const statusColors = { pending: 'bg-yellow-100 text-yellow-800', approved: 'bg-green-100 text-green-800', rejected: 'bg-red-100 text-red-800' };
+                    const statusText = { pending: 'Pending', approved: 'Disetujui', rejected: 'Ditolak' };
+                    const itemEl = document.createElement('div');
+                    itemEl.className = 'bg-white p-3 rounded-lg border flex justify-between items-center';
+                    itemEl.innerHTML = `
+                        <div><p class="text-sm font-medium">${data.date} - ${data.time}</p></div>
+                        <div><span class="text-xs font-semibold px-2 py-1 rounded-full ${statusColors[data.status] || 'bg-gray-100'}">${statusText[data.status] || 'N/A'}</span></div>
+                    `;
+                    historyEl.appendChild(itemEl);
+                });
+            };
+
+            document.getElementById('kirim-komentar-button').addEventListener('click', () => {
+                const komentarInput = document.getElementById('komentar-input');
+                const infoEl = document.getElementById('komentar-info');
+                const feedback = getFromStorage('feedback');
+                feedback.push({
+                    userName: currentUser.name,
+                    sekolah: currentUser.sekolah,
+                    kelas: currentUser.kelas,
+                    comment: komentarInput.value.trim(),
+                    createdAt: new Date().toISOString()
+                });
+                saveToStorage('feedback', feedback);
+
+                infoEl.textContent = "Terima kasih atas masukan Anda!";
+                infoEl.className = "text-center text-green-600 font-medium text-sm mt-2";
+                komentarInput.value = '';
+            });
+
+            const loadUserChat = () => {
+                const chatBox = document.getElementById('user-chat-box');
+                const chats = getFromStorage('chats');
+                const userChat = chats.find(c => c.userId === currentUser.sessionUid);
+
+                chatBox.innerHTML = '';
+                if (!userChat || userChat.messages.length === 0) {
+                    chatBox.innerHTML = `<p class="text-sm text-gray-500 text-center">Mulai percakapan dengan konselor.</p>`;
+                } else {
+                    userChat.messages.forEach(message => {
+                        const isUser = message.senderId === currentUser.sessionUid;
+                        const messageEl = document.createElement('div');
+                        messageEl.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+                        messageEl.innerHTML = `<div class="max-w-xs md:max-w-md px-4 py-2 rounded-xl ${isUser ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-800'}"><p class="text-sm">${message.text}</p>${!isUser ? `<p class="text-xs mt-1 text-gray-500">${message.senderName}</p>` : ''}</div>`;
+                        chatBox.appendChild(messageEl);
+                    });
+                }
+                chatBox.scrollTop = chatBox.scrollHeight;
+            };
+
+            const sendUserMessage = () => {
+                const input = document.getElementById('user-chat-input');
+                const text = input.value.trim();
+                if (text === '') return;
+
+                const chats = getFromStorage('chats');
+                let userChat = chats.find(c => c.userId === currentUser.sessionUid);
+                if (!userChat) {
+                    userChat = {
+                        userId: currentUser.sessionUid,
+                        userName: currentUser.name,
+                        kelas: currentUser.kelas,
+                        lastUpdate: new Date().toISOString(),
+                        messages: []
+                    };
+                    chats.push(userChat);
+                }
+                userChat.lastUpdate = new Date().toISOString();
+                userChat.messages.push({
+                    text: text,
+                    senderId: currentUser.sessionUid,
+                    senderName: currentUser.name,
+                    timestamp: new Date().toISOString()
+                });
+                saveToStorage('chats', chats);
+                input.value = '';
+                loadUserChat();
+            };
+
+            document.getElementById('user-send-button').addEventListener('click', sendUserMessage);
+            document.getElementById('user-chat-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') sendUserMessage(); });
+
+            // --- Logika Tampilan Guru BK (Konselor) ---
+            const initGuruBkView = () => {
+                showView('guru-bk-view');
+                document.getElementById('display-nama-guru-bk').textContent = currentUser.name;
+                loadAppointmentsForGuru();
+                loadUserChatListForGuru();
+                loadFeedbackForGuru();
+            };
+
+            const loadAppointmentsForGuru = () => {
+                const listEl = document.getElementById('jadwal-konsul-list-guru');
+                const appointments = getFromStorage('appointments');
+                listEl.innerHTML = appointments.length === 0 ? `<p class="text-sm text-gray-500 text-center py-4">Belum ada jadwal.</p>` : '';
+                appointments.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                appointments.forEach(data => renderAppointmentItem(listEl, data));
+            };
+
+            const loadFeedbackForGuru = () => {
+                const listEl = document.getElementById('feedback-list-guru');
+                const feedback = getFromStorage('feedback');
+                listEl.innerHTML = feedback.length === 0 ? `<p class="text-sm text-gray-500 text-center py-4">Belum ada komentar.</p>` : '';
+                feedback.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                feedback.forEach(data => renderFeedbackItem(listEl, data));
+            };
+
+            const loadUserChatListForGuru = () => {
+                const listEl = document.getElementById('user-chat-list');
+                const chats = getFromStorage('chats');
+                listEl.innerHTML = chats.length === 0 ? `<p class="text-sm text-gray-500 text-center py-4">Belum ada pesan.</p>` : '';
+                chats.sort((a, b) => new Date(b.lastUpdate) - new Date(a.lastUpdate));
+                chats.forEach(chatData => {
+                    const itemEl = document.createElement('button');
+                    itemEl.className = `w-full text-left p-2 rounded-lg hover:bg-gray-200 transition ${selectedChatUserId === chatData.userId ? 'bg-teal-100 font-semibold' : ''}`;
+                    itemEl.innerHTML = `<div class="flex justify-between items-center w-full"><span class="truncate font-medium">${chatData.userName}</span><span class="text-xs text-gray-500 whitespace-nowrap ml-2">${chatData.kelas || ''}</span></div>`;
+                    itemEl.onclick = () => selectChatForGuru(chatData.userId, chatData.userName);
+                    listEl.appendChild(itemEl);
+                });
+            };
+
+            const selectChatForGuru = (userId, userName) => {
+                selectedChatUserId = userId;
+                document.getElementById('admin-chat-header').textContent = userName;
+                document.querySelectorAll('#user-chat-list button').forEach(btn => btn.classList.remove('bg-teal-100', 'font-semibold'));
+                const selectedBtn = Array.from(document.querySelectorAll('#user-chat-list button')).find(btn => btn.onclick.toString().includes(`'${userId}'`));
+                if(selectedBtn) selectedBtn.classList.add('bg-teal-100', 'font-semibold');
+                document.getElementById('admin-chat-input').disabled = false;
+                document.getElementById('admin-send-button').disabled = false;
+                loadMessagesForGuru(userId);
+            };
+
+            const loadMessagesForGuru = (userId) => {
+                const chatBox = document.getElementById('admin-chat-box');
+                const chats = getFromStorage('chats');
+                const userChat = chats.find(c => c.userId === userId);
+                chatBox.innerHTML = (!userChat || userChat.messages.length === 0) ? `<p class="text-sm text-gray-500 text-center self-center h-full flex items-center justify-center">Belum ada pesan.</p>` : '';
+                if(userChat) {
+                    userChat.messages.forEach(message => {
+                        const isGuruSender = message.senderId !== userId;
+                        const messageEl = document.createElement('div');
+                        messageEl.className = `flex ${isGuruSender ? 'justify-end' : 'justify-start'}`;
+                        messageEl.innerHTML = `<div class="max-w-xs md:max-w-md px-4 py-2 rounded-xl ${isGuruSender ? 'bg-teal-600 text-white' : 'bg-gray-200 text-gray-800'}"><p class="text-sm">${message.text}</p></div>`;
+                        chatBox.appendChild(messageEl);
+                    });
+                }
+                chatBox.scrollTop = chatBox.scrollHeight;
+            };
+
+            const sendGuruMessage = () => {
+                const input = document.getElementById('admin-chat-input');
+                const text = input.value.trim();
+                if (text === '' || !selectedChatUserId) return;
+                
+                const chats = getFromStorage('chats');
+                const userChat = chats.find(c => c.userId === selectedChatUserId);
+                if (userChat) {
+                    userChat.lastUpdate = new Date().toISOString();
+                    userChat.messages.push({
+                        text: text,
+                        senderId: 'guru_bk_id', // Generic ID for BK
+                        senderName: currentUser.name,
+                        timestamp: new Date().toISOString()
+                    });
+                    saveToStorage('chats', chats);
+                    input.value = '';
+                    loadMessagesForGuru(selectedChatUserId);
+                }
+            };
+            document.getElementById('admin-send-button').addEventListener('click', sendGuruMessage);
+            document.getElementById('admin-chat-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') sendGuruMessage(); });
+
+
+            // --- Logika Tampilan Admin Utama (Keihsa) ---
+            const initAdminView = () => {
+                showView('admin-view');
+                loadAppointmentsForAdmin();
+                loadFeedbackForAdmin();
+            };
+
+            const updateAppointmentStatus = (appointmentId, newStatus) => {
+                const appointments = getFromStorage('appointments');
+                const appointmentIndex = appointments.findIndex(a => a.id === appointmentId);
+                if(appointmentIndex > -1) {
+                    appointments[appointmentIndex].status = newStatus;
+                    saveToStorage('appointments', appointments);
+                    loadAppointmentsForAdmin(); // Refresh view
+                }
+            };
+
+            const loadAppointmentsForAdmin = () => {
+                const listEl = document.getElementById('jadwal-konsul-list-admin');
+                const appointments = getFromStorage('appointments');
+                listEl.innerHTML = appointments.length === 0 ? `<p class="text-sm text-gray-500 text-center py-4">Belum ada jadwal konsultasi.</p>` : '';
+                appointments.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                appointments.forEach(data => renderAppointmentItem(listEl, data, 'admin'));
+            };
+
+            const loadFeedbackForAdmin = () => {
+                const listEl = document.getElementById('feedback-list-admin');
+                const feedback = getFromStorage('feedback');
+                listEl.innerHTML = feedback.length === 0 ? `<p class="text-sm text-gray-500 text-center py-4">Belum ada komentar.</p>` : '';
+                feedback.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                feedback.forEach(data => renderFeedbackItem(listEl, data));
+            };
+            
+            // --- Fungsi Render Universal ---
+            const renderAppointmentItem = (listEl, data, role = 'guru') => {
+                const itemEl = document.createElement('div');
+                itemEl.className = 'bg-white p-3 rounded-lg border space-y-2';
+                const statusColors = { pending: 'bg-yellow-100 text-yellow-800', approved: 'bg-green-100 text-green-800', rejected: 'bg-red-100 text-red-800' };
+                const statusText = { pending: 'Pending', approved: 'Disetujui', rejected: 'Ditolak' };
+
+                let actionButtons = '';
+                if(role === 'admin' && data.status === 'pending'){
+                    actionButtons = `
+                        <div class="flex items-center gap-2 mt-2">
+                            <button data-id="${data.id}" data-status="approved" class="approve-btn w-full text-xs bg-green-500 hover:bg-green-600 text-white font-semibold py-1 px-2 rounded-md transition">Setujui</button>
+                            <button data-id="${data.id}" data-status="rejected" class="reject-btn w-full text-xs bg-red-500 hover:bg-red-600 text-white font-semibold py-1 px-2 rounded-md transition">Tolak</button>
+                        </div>
+                    `;
+                }
+
+                itemEl.innerHTML = `
+                    <div>
+                        <p class="font-semibold text-gray-800">${data.userName}</p>
+                        <p class="text-xs text-gray-500">${data.sekolah || ''} - ${data.kelas || ''}</p>
+                        <p class="text-sm text-gray-600 mt-1">Tanggal: ${data.date} | Waktu: ${data.time}</p>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-semibold px-2 py-1 rounded-full ${statusColors[data.status] || 'bg-gray-100'}">${statusText[data.status] || 'N/A'}</span>
+                    </div>
+                    ${actionButtons}
+                `;
+                listEl.appendChild(itemEl);
+            };
+            
+            document.getElementById('jadwal-konsul-list-admin').addEventListener('click', (e) => {
+                if (e.target.classList.contains('approve-btn') || e.target.classList.contains('reject-btn')) {
+                    const appointmentId = e.target.dataset.id;
+                    const newStatus = e.target.dataset.status;
+                    updateAppointmentStatus(appointmentId, newStatus);
+                }
+            });
+
+            const renderFeedbackItem = (listEl, data) => {
+                const itemEl = document.createElement('div');
+                itemEl.className = 'bg-white p-3 rounded-lg border';
+                itemEl.innerHTML = `
+                    <p class="font-semibold text-gray-800">${data.userName} <span class="font-normal text-xs text-gray-500">(${data.kelas || ''})</span></p>
+                    <p class="text-sm text-gray-600 italic mt-1">"${data.comment}"</p>
+                `;
+                listEl.appendChild(itemEl);
+            };
+        });
+    </script>
+</body>
+</html>
